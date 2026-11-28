@@ -17,11 +17,16 @@ const User = require("./users/User");
 app.set('view engine','ejs');
 
 // Sessions
+// O segredo assina o cookie de login: nunca deve ficar no código.
+if (!process.env.SESSION_SECRET) {
+    throw new Error("SESSION_SECRET não definida. Crie no .env (veja .env.example).");
+}
+
 app.use(session({
-    secret: "qualquercoisa",
+    secret: process.env.SESSION_SECRET,
     resave: false,
     saveUninitialized: false,
-    cookie: { maxAge: 30000000 }
+    cookie: { maxAge: 30000000, httpOnly: true, sameSite: "lax" }
 }));
 
 app.use((req, res, next) => {
