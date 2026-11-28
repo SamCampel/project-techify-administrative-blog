@@ -16,11 +16,17 @@ const rootDirectory = path.resolve(__dirname, "..");
 app.set("view engine", "ejs");
 app.set("views", path.join(rootDirectory, "views"));
 
+// O segredo assina o cookie de login: nunca deve ficar no código.
+const sessionSecret = process.env.SESSION_SECRET;
+if (!sessionSecret) {
+  throw new Error("SESSION_SECRET não definida. Crie no .env (veja .env.example).");
+}
+
 app.use(session({
-  secret: process.env.SESSION_SECRET ?? "qualquercoisa",
+  secret: sessionSecret,
   resave: false,
   saveUninitialized: false,
-  cookie: { maxAge: 30000000 },
+  cookie: { maxAge: 30000000, httpOnly: true, sameSite: "lax" },
 }));
 app.use(express.static(path.join(rootDirectory, "public")));
 app.use(bodyParser.urlencoded({ extended: false }));
